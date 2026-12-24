@@ -3,7 +3,7 @@
 <title>Appointments</title>
 <style>
 body{margin:0 auto;max-width:700px;padding:20px;background:#0b1114;color:#eef1ea;font:18px/1.5 system-ui,sans-serif}
-input,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #c2a35b;background:transparent;color:inherit}
+input,select,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #c2a35b;background:transparent;color:inherit}
 article{border:1px solid #2f4a46;border-radius:12px;padding:14px;margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 </style></head><body>
 <h1>Appointments</h1>
@@ -11,6 +11,12 @@ article{border:1px solid #2f4a46;border-radius:12px;padding:14px;margin-top:14px
 <p><button type="button" id="forget">Forget password on this device</button></p><p id="msg"></p><div id="list"></div>
 <script>
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbye-nx0m0L0k2YSHFgoae_lgxhScW_lssDOccoWDjxkJsCK3nFL_6mSS8aCkbiT4zdmUg/exec';
+const SLOTS=[];for(let m=600;m<=1020;m+=30)SLOTS.push(`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`);
+const dayName=d=>new Date(d+'T00:00').toLocaleDateString('en-IN',{weekday:'long'});
+const h12=t=>{const [h,m]=t.split(':');return `${h%12||12}:${m} ${h<12?'AM':'PM'}`};
+const slot=(d,t)=>d&&t?`${dayName(d)}, ${d.split('-').reverse().join('-')} at ${h12(t)}`:'';
+const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+const fill=s=>SLOTS.forEach(t=>s.add(new Option(h12(t),t)));
 f.onsubmit=async e=>{
 e.preventDefault();list.textContent='';msg.textContent='Loading...';
 try{
@@ -19,9 +25,9 @@ if(!r.ok){try{localStorage.removeItem('adminKey')}catch{}msg.textContent='Wrong 
 try{localStorage.setItem('adminKey',k.value)}catch{}
 const rows=r.rows.filter(x=>x[1]).reverse();
 msg.textContent=rows.length+' appointment request(s)';
-for(const [when,name,phone,reason,desc,status] of rows){
+for(const [when,name,phone,reason,desc,status,code,date,time,newDate,newTime] of rows){
 const a=document.createElement('article');
-a.textContent=`${when}\nName: ${name}\nPhone: ${phone}\nReason: ${reason}\nDescription: ${desc||'-'}\nStatus: ${status||'Pending'}\n`;
+a.textContent=`${when}\nName: ${name}\nPhone: ${phone}\nReason: ${reason}\nDescription: ${desc||'-'}\nRequested: ${slot(date,time)||'-'}\n${newDate?'Delayed to: '+slot(newDate,newTime)+'\n':''}Status: ${status||'Pending'}\n`;
 const add=(label,body,warning)=>{
 const b=document.createElement('button');b.type='button';b.textContent=label;b.style.marginRight='8px';
 b.onclick=async()=>{
@@ -38,12 +44,28 @@ if(status){
 const w=document.createElement('button');w.type='button';w.textContent='WhatsApp client';w.style.marginRight='8px';
 w.onclick=()=>{
 let n=phone.replace(/\D/g,'').replace(/^0+/,'');if(n.length===10)n='91'+n;
-window.open('https://wa.me/'+n+'?text='+encodeURIComponent(`Dear ${name}, your appointment request has been ${status.toLowerCase()}. Advocate Jasvir, 9814462922`),'_blank');
+window.open('https://wa.me/'+n+'?text='+encodeURIComponent(`Dear ${name}, your appointment request has been ${status.toLowerCase()}.${status!=='Rejected'&&(newDate||date)?' Date and time: '+slot(newDate||date,newTime||time)+'.':''} Advocate Jasvir, 9814462922`),'_blank');
 };
 a.append(w);
-add('Delete',{action:'delete'},'Delete this request from your sheet?');
+if(status!=='Delayed')add('Delete',{action:'delete'},'Delete this request from your sheet?');
 }
-else{add('Accept',{action:'status',status:'Accepted'},'Accept this appointment?');add('Reject',{action:'status',status:'Rejected'},'Reject this appointment?')}
+if(!status||status==='Delayed'){add('Accept',{action:'status',status:'Accepted'},'Accept this appointment?');add('Reject',{action:'status',status:'Rejected'},'Reject this appointment?')}
+if(status!=='Rejected'){
+const nd=document.createElement('input');nd.type='date';nd.min=today();nd.setAttribute('aria-label','New date');
+const nt=document.createElement('select');nt.setAttribute('aria-label','New time');fill(nt);
+const go=document.createElement('button');go.type='button';go.textContent='Delay';
+go.onclick=async()=>{
+if(!nd.value){alert('Choose the new date first.');return}
+if(!confirm(`Warning: Delay this appointment to ${slot(nd.value,nt.value)}?\n${name}, ${phone}`))return;
+go.disabled=true;
+try{
+const x=await(await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'status',status:'Delayed',date:nd.value,time:nt.value,key:k.value,when,phone,reason})})).json();
+if(!x.ok)throw 0;
+f.requestSubmit();
+}catch{alert('Could not delay. Choose a future date and time.');go.disabled=false}
+};
+const line=document.createElement('div');line.style.marginTop='10px';line.append('Delay to: ',nd,' ',nt,' ',go);a.append(line);
+}
 list.append(a)}
 }catch{msg.textContent='Could not load. Check the script link and your internet.'}
 };
