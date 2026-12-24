@@ -175,8 +175,12 @@ const p=document.getElementById('req-status');
 p.textContent={Accepted:'Your appointment request has been accepted.',Rejected:'Your appointment request has been rejected.'}[r.status]||'Your appointment request is pending.';
 if(r.status==='Delayed')p.textContent='Your appointment has been delayed.';
 if(r.date&&r.status!=='Rejected')p.textContent+=' Date and time: '+slot(r.date,r.time)+'.';
-p.textContent+=' Booking code: '+id;
-p.style.cssText='border:1px solid #c2a35b;border-radius:12px;padding:12px';
+p.style.cssText='border:3px solid #c2a35b;border-radius:16px;padding:16px;text-align:center';
+const big=document.createElement('strong');big.textContent=id;
+big.style.cssText='display:block;margin-top:10px;padding:10px;border-radius:10px;background:#c2a35b;color:#111a1d;font-size:2.2rem;letter-spacing:.12em;overflow-wrap:anywhere;user-select:all';
+const copy=document.createElement('button');copy.type='button';copy.textContent='Copy code';
+copy.onclick=async()=>{try{await navigator.clipboard.writeText(id);copy.textContent='Copied'}catch{alert('Could not copy. Press and hold the code to copy it.')}};
+p.append(document.createElement('br'),'Your booking code',document.createElement('br'),copy,big);
 p.hidden=false;
 }catch{}
 }
