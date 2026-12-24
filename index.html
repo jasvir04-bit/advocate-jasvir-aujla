@@ -61,6 +61,7 @@ input,textarea{display:block;width:100%;font:inherit;background:transparent;colo
 <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="Scales of justice" fill="none" stroke="#d9bd78" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="47" stroke-width="2"/><path d="M50 22v54M34 77h32M26 32h48M26 32 16 54h20L26 32M74 32 64 54h20L74 32M16 54q10 12 20 0M64 54q10 12 20 0"/></svg>
 </div></header>
 <main><div class="wrap">
+<p id="req-status" role="status" hidden></p>
 <nav><button type="button" aria-pressed="true" data-t="home">Home</button> <button type="button" aria-pressed="false" data-t="book">Book your appointment</button> <button type="button" aria-pressed="false" data-t="contact">Contact</button></nav>
 <div id="tab-home">
 <section>
@@ -81,6 +82,10 @@ input,textarea{display:block;width:100%;font:inherit;background:transparent;colo
 <h2>Book your appointment</h2>
 <p>Send your details to request a time. The appointment is fixed only after it is confirmed.</p>
 <button type="button" class="flash" id="open-book">Book your appointment</button>
+<p>Already booked? Enter your booking code.</p>
+<input id="code" aria-label="Booking code" maxlength="36">
+<button type="button" id="check">Check status</button>
+<p id="result" role="status"></p>
 </section>
 <dialog id="book" aria-labelledby="book-h">
 <h2 id="book-h">Your details</h2>
@@ -121,7 +126,9 @@ const b=e.submitter||e.target.querySelector('[type=submit]');b.disabled=true;
 try{
 const r=await(await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify(Object.fromEntries(f))})).json();
 if(!r.ok)throw 0;
-e.target.reset();dlg.close();alert('Request sent. The appointment is fixed only after it is confirmed.');
+try{localStorage.setItem('bookingId',r.id)}catch{}
+checkStatus();
+e.target.reset();dlg.close();alert('Request sent. Your booking code is '+r.id+'. Save it to check your status.');
 }catch{alert('Could not send. Please call or WhatsApp 9814462922.')}
 b.disabled=false;return;
 }
@@ -129,6 +136,31 @@ const text=`Appointment request\nName: ${f.get('name')}\nPhone: ${f.get('phone')
 const q=encodeURIComponent(text);
 if(e.submitter&&e.submitter.value==='mail')location.href='mailto:jasvir04@gmail.com?subject=Appointment%20request&body='+q;
 else window.open('https://wa.me/919814462922?text='+q,'_blank');
+};
+async function checkStatus(){
+let id;try{id=localStorage.getItem('bookingId')}catch{}
+if(!id||!SCRIPT_URL)return;
+try{
+const r=await(await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'check',id})})).json();
+if(!r.ok||!r.status)return;
+r.status+='';
+const p=document.getElementById('req-status');
+p.textContent={Accepted:'Your appointment request has been accepted.',Rejected:'Your appointment request has been rejected.'}[r.status]||'Your appointment request is pending.';
+p.textContent+=' Booking code: '+id;
+p.style.cssText='border:1px solid #c2a35b;border-radius:12px;padding:12px';
+p.hidden=false;
+}catch{}
+}
+checkStatus();
+document.getElementById('check').onclick=async()=>{
+const out=document.getElementById('result'),id=document.getElementById('code').value.trim();
+if(!id)return;
+out.textContent='Checking...';
+try{
+const r=await(await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'check',id})})).json();
+if(!r.ok)throw 0;
+out.textContent=r.status?'Status: '+r.status:'No request found for this code.';
+}catch{out.textContent='Could not check. Please try again.'}
 };
 </script>
 </body>

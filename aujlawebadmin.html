@@ -19,9 +19,31 @@ if(!r.ok){try{localStorage.removeItem('adminKey')}catch{}msg.textContent='Wrong 
 try{localStorage.setItem('adminKey',k.value)}catch{}
 const rows=r.rows.filter(x=>x[1]).reverse();
 msg.textContent=rows.length+' appointment request(s)';
-for(const [when,name,phone,reason,desc] of rows){
+for(const [when,name,phone,reason,desc,status] of rows){
 const a=document.createElement('article');
-a.textContent=`${when}\nName: ${name}\nPhone: ${phone}\nReason: ${reason}\nDescription: ${desc||'-'}`;
+a.textContent=`${when}\nName: ${name}\nPhone: ${phone}\nReason: ${reason}\nDescription: ${desc||'-'}\nStatus: ${status||'Pending'}\n`;
+const add=(label,body,warning)=>{
+const b=document.createElement('button');b.type='button';b.textContent=label;b.style.marginRight='8px';
+b.onclick=async()=>{
+if(!confirm(`Warning: ${warning}\n${name}, ${phone}`))return;
+b.disabled=true;
+try{
+const x=await(await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({...body,key:k.value,when,phone,reason})})).json();
+if(!x.ok)throw 0;
+f.requestSubmit();
+}catch{alert('Could not save. Refresh and try again.');b.disabled=false}
+};
+a.append(b)};
+if(status){
+const w=document.createElement('button');w.type='button';w.textContent='WhatsApp client';w.style.marginRight='8px';
+w.onclick=()=>{
+let n=phone.replace(/\D/g,'').replace(/^0+/,'');if(n.length===10)n='91'+n;
+window.open('https://wa.me/'+n+'?text='+encodeURIComponent(`Dear ${name}, your appointment request has been ${status.toLowerCase()}. Advocate Jasvir, 9814462922`),'_blank');
+};
+a.append(w);
+add('Delete',{action:'delete'},'Delete this request from your sheet?');
+}
+else{add('Accept',{action:'status',status:'Accepted'},'Accept this appointment?');add('Reject',{action:'status',status:'Rejected'},'Reject this appointment?')}
 list.append(a)}
 }catch{msg.textContent='Could not load. Check the script link and your internet.'}
 };
