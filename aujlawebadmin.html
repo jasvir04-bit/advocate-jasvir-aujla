@@ -8,14 +8,15 @@ article{border:1px solid #2f4a46;border-radius:12px;padding:14px;margin-top:14px
 </style></head><body>
 <h1>Appointments</h1>
 <form id="f"><input id="k" type="password" placeholder="Admin password" required> <button>Show appointments</button></form>
-<p id="msg"></p><div id="list"></div>
+<p><button type="button" id="forget">Forget password on this device</button></p><p id="msg"></p><div id="list"></div>
 <script>
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbzvv2QnadWLlg9PjqHVXSPS0wZksov0j_TeTfvNxRay-7Zjc8qcsP6ppOTGfv9Ym0CWKQ/exec';
 f.onsubmit=async e=>{
 e.preventDefault();list.textContent='';msg.textContent='Loading...';
 try{
 const r=await(await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'list',key:k.value})})).json();
-if(!r.ok){msg.textContent='Wrong password.';return}
+if(!r.ok){try{localStorage.removeItem('adminKey')}catch{}msg.textContent='Wrong password.';return}
+try{localStorage.setItem('adminKey',k.value)}catch{}
 const rows=r.rows.filter(x=>x[1]).reverse();
 msg.textContent=rows.length+' appointment request(s)';
 for(const [when,name,phone,reason,desc] of rows){
@@ -24,4 +25,6 @@ a.textContent=`${when}\nName: ${name}\nPhone: ${phone}\nReason: ${reason}\nDescr
 list.append(a)}
 }catch{msg.textContent='Could not load. Check the script link and your internet.'}
 };
+forget.onclick=()=>{try{localStorage.removeItem('adminKey')}catch{}k.value='';list.textContent='';msg.textContent='Password removed from this device.'};
+try{const saved=localStorage.getItem('adminKey');if(saved){k.value=saved;f.requestSubmit()}}catch{}
 </script></body></html>
