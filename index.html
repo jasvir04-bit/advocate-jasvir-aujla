@@ -113,7 +113,7 @@ input,textarea{display:block;width:100%;font:inherit;background:transparent;colo
 <script>
 const tabs=document.querySelectorAll('nav button');
 tabs.forEach(b=>b.onclick=()=>tabs.forEach(x=>{x.setAttribute('aria-pressed',x===b);document.getElementById('tab-'+x.dataset.t).hidden=x!==b}));
-const SCRIPT_URL='https://script.google.com/macros/s/AKfycbzvv2QnadWLlg9PjqHVXSPS0wZksov0j_TeTfvNxRay-7Zjc8qcsP6ppOTGfv9Ym0CWKQ/exec';
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbye-nx0m0L0k2YSHFgoae_lgxhScW_lssDOccoWDjxkJsCK3nFL_6mSS8aCkbiT4zdmUg/exec';
 const dlg=document.getElementById('book');
 if(SCRIPT_URL){const b=document.querySelector('[value=wa]');b.value='save';b.textContent='Request appointment';document.querySelector('[value=mail]').remove()}
 document.getElementById('open-book').onclick=()=>dlg.showModal();
