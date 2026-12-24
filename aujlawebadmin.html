@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Appointments</title>
+<style>
+body{margin:0 auto;max-width:700px;padding:20px;background:#0b1114;color:#eef1ea;font:18px/1.5 system-ui,sans-serif}
+input,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #c2a35b;background:transparent;color:inherit}
+article{border:1px solid #2f4a46;border-radius:12px;padding:14px;margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body>
+<h1>Appointments</h1>
+<form id="f"><input id="k" type="password" placeholder="Admin password" required> <button>Show appointments</button></form>
+<p id="msg"></p><div id="list"></div>
+<script>
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbzvv2QnadWLlg9PjqHVXSPS0wZksov0j_TeTfvNxRay-7Zjc8qcsP6ppOTGfv9Ym0CWKQ/exec';
+f.onsubmit=async e=>{
+e.preventDefault();list.textContent='';msg.textContent='Loading...';
+try{
+const r=await(await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'list',key:k.value})})).json();
+if(!r.ok){msg.textContent='Wrong password.';return}
+const rows=r.rows.filter(x=>x[1]).reverse();
+msg.textContent=rows.length+' appointment request(s)';
+for(const [when,name,phone,reason,desc] of rows){
+const a=document.createElement('article');
+a.textContent=`${when}\nName: ${name}\nPhone: ${phone}\nReason: ${reason}\nDescription: ${desc||'-'}`;
+list.append(a)}
+}catch{msg.textContent='Could not load. Check the script link and your internet.'}
+};
+</script></body></html>

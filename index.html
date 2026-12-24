@@ -44,6 +44,12 @@ h2{color:#d9bd78}
 .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
 .actions a{flex:1;min-width:130px;text-align:center;text-decoration:none;font-weight:600;border:1px solid #c2a35b;border-radius:999px;padding:10px}
 .actions a:first-child{background:#c2a35b;color:#111a1d}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+.flash{background:#c2a35b;color:#111a1d;border-color:#c2a35b;font-size:1.15rem;padding:14px 28px;animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 24px 6px rgba(217,189,120,.7)}}
+@media(prefers-reduced-motion:reduce){.flash{animation:none}}
+dialog label{display:block;margin-top:12px}
+input,textarea{display:block;width:100%;font:inherit;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
 </style>
 </head>
 <body>
@@ -55,7 +61,7 @@ h2{color:#d9bd78}
 <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="Scales of justice" fill="none" stroke="#d9bd78" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="47" stroke-width="2"/><path d="M50 22v54M34 77h32M26 32h48M26 32 16 54h20L26 32M74 32 64 54h20L74 32M16 54q10 12 20 0M64 54q10 12 20 0"/></svg>
 </div></header>
 <main><div class="wrap">
-<nav><button type="button" aria-pressed="true" data-t="home">Home</button> <button type="button" aria-pressed="false" data-t="contact">Contact</button></nav>
+<nav><button type="button" aria-pressed="true" data-t="home">Home</button> <button type="button" aria-pressed="false" data-t="book">Book your appointment</button> <button type="button" aria-pressed="false" data-t="contact">Contact</button></nav>
 <div id="tab-home">
 <section>
 <h2>Areas of practice</h2>
@@ -71,19 +77,59 @@ h2{color:#d9bd78}
 <p>Family Courts, Civil Judge courts and Magistrate courts at Ludhiana and Payal.<br>High Court of Punjab and Haryana, Chandigarh.</p>
 </section>
 </div>
+<section id="tab-book" hidden>
+<h2>Book your appointment</h2>
+<p>Send your details to request a time. The appointment is fixed only after it is confirmed.</p>
+<button type="button" class="flash" id="open-book">Book your appointment</button>
+</section>
+<dialog id="book" aria-labelledby="book-h">
+<h2 id="book-h">Your details</h2>
+<form id="book-form">
+<label>Name<input name="name" required autocomplete="name"></label>
+<label>Phone number<input name="phone" type="tel" required autocomplete="tel" pattern="[0-9+ \-]{10,15}" title="Enter a valid phone number"></label>
+<label>Reason for appointment<input name="reason" required></label>
+<label>Description (optional)<textarea name="desc" rows="3"></textarea></label>
+<button type="submit" value="wa">Send on WhatsApp</button>
+<button type="submit" value="mail">Send by email</button>
+<button type="button" id="close-book">Close</button>
+</form>
+</dialog>
 <section id="tab-contact" hidden>
 <h2>Contact</h2>
 <dl>
 <dt>Office</dt><dd>Chamber No. 35</dd>
 <dt>Phone</dt><dd><a href="tel:+919814462922">9814462922</a></dd>
-<dt>Email</dt><dd><a href="mailto:jsvir04@gmail.com">jsvir04@gmail.com</a></dd>
+<dt>WhatsApp</dt><dd><a href="https://wa.me/919814462922" target="_blank" rel="noopener">9814462922</a></dd>
+<dt>Email</dt><dd><a href="mailto:jasvir04@gmail.com">jasvir04@gmail.com</a></dd>
 </dl>
-<div class="actions"><a href="tel:+919814462922">Call</a><a href="mailto:jsvir04@gmail.com">Email</a></div>
+<div class="actions"><a href="tel:+919814462922">Call</a><a href="https://wa.me/919814462922" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:jasvir04@gmail.com">Email</a></div>
 </section>
 </div></main>
 <script>
 const tabs=document.querySelectorAll('nav button');
 tabs.forEach(b=>b.onclick=()=>tabs.forEach(x=>{x.setAttribute('aria-pressed',x===b);document.getElementById('tab-'+x.dataset.t).hidden=x!==b}));
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbzvv2QnadWLlg9PjqHVXSPS0wZksov0j_TeTfvNxRay-7Zjc8qcsP6ppOTGfv9Ym0CWKQ/exec';
+const dlg=document.getElementById('book');
+if(SCRIPT_URL){const b=document.querySelector('[value=wa]');b.value='save';b.textContent='Request appointment';document.querySelector('[value=mail]').remove()}
+document.getElementById('open-book').onclick=()=>dlg.showModal();
+document.getElementById('close-book').onclick=()=>dlg.close();
+document.getElementById('book-form').onsubmit=async e=>{
+e.preventDefault();
+const f=new FormData(e.target);
+if(SCRIPT_URL){
+const b=e.submitter||e.target.querySelector('[type=submit]');b.disabled=true;
+try{
+const r=await(await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify(Object.fromEntries(f))})).json();
+if(!r.ok)throw 0;
+e.target.reset();dlg.close();alert('Request sent. The appointment is fixed only after it is confirmed.');
+}catch{alert('Could not send. Please call or WhatsApp 9814462922.')}
+b.disabled=false;return;
+}
+const text=`Appointment request\nName: ${f.get('name')}\nPhone: ${f.get('phone')}\nReason: ${f.get('reason')}\nDescription: ${f.get('desc')||'-'}`;
+const q=encodeURIComponent(text);
+if(e.submitter&&e.submitter.value==='mail')location.href='mailto:jasvir04@gmail.com?subject=Appointment%20request&body='+q;
+else window.open('https://wa.me/919814462922?text='+q,'_blank');
+};
 </script>
 </body>
 </html>
