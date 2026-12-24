@@ -116,13 +116,27 @@ tabs.forEach(b=>b.onclick=()=>tabs.forEach(x=>{x.setAttribute('aria-pressed',x==
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbye-nx0m0L0k2YSHFgoae_lgxhScW_lssDOccoWDjxkJsCK3nFL_6mSS8aCkbiT4zdmUg/exec';
 const dlg=document.getElementById('book');
 if(SCRIPT_URL){const b=document.querySelector('[value=wa]');b.value='save';b.textContent='Request appointment';document.querySelector('[value=mail]').remove()}
-document.getElementById('open-book').onclick=()=>dlg.showModal();
+const WAIT='Your earlier request is still pending. You can send another after it is accepted or rejected.';
+async function isPending(){
+let id;try{id=localStorage.getItem('bookingId')}catch{}
+if(!id||!SCRIPT_URL)return false;
+try{
+const r=await(await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'check',id})})).json();
+return r.ok&&r.status==='Pending';
+}catch{return false}
+}
+document.getElementById('open-book').onclick=async e=>{
+e.target.disabled=true;
+if(await isPending())alert(WAIT);else dlg.showModal();
+e.target.disabled=false;
+};
 document.getElementById('close-book').onclick=()=>dlg.close();
 document.getElementById('book-form').onsubmit=async e=>{
 e.preventDefault();
 const f=new FormData(e.target);
 if(SCRIPT_URL){
 const b=e.submitter||e.target.querySelector('[type=submit]');b.disabled=true;
+if(await isPending()){alert(WAIT);b.disabled=false;return}
 try{
 const r=await(await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify(Object.fromEntries(f))})).json();
 if(!r.ok)throw 0;
