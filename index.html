@@ -81,6 +81,37 @@ header{background:linear-gradient(115deg,#062c25,#0d4a3d 70%,#0f6150);animation:
 @media(prefers-reduced-motion:reduce){#intro{display:none}}
 @keyframes flash{35%{background:#fff8e1;filter:brightness(1.6);opacity:1}100%{background:#fff8e1;opacity:0;visibility:hidden}}
 #intro{animation:lift .4s 5s forwards}
+/* Separate colours for Home, Book and Contact */
+nav button[data-t=home]{--t:#0d6b52}nav button[data-t=book]{--t:#a3214f}nav button[data-t=contact]{--t:#f2c200}
+nav button[data-t]{background:var(--t);border-color:var(--t);color:#fff}
+nav button[data-t][aria-pressed=false]{background:color-mix(in srgb,var(--t) 14%,var(--card));color:var(--ink);border-color:var(--t)}
+#tab-book{--t:#a3214f;--t2:#ffbe2e}#tab-contact{--t:#f2c200;--t2:#e0a800}
+#tab-book,#tab-contact{background:linear-gradient(160deg,color-mix(in srgb,var(--t) 16%,var(--card)),var(--card) 70%);border-top-color:var(--t2)}
+#tab-book h2,#tab-contact h2{color:color-mix(in srgb,var(--t) 65%,var(--ink))}
+#tab-book button,#open-book{background:var(--t);border-color:var(--t)}
+#tab-contact .actions a{background:#f2c200;color:#14241f}
+nav button[data-t=contact][aria-pressed=true]{color:#14241f}
+/* One side-line colour per practice area */
+#tab-home section:first-child li:nth-child(1){--c:#0f8a6c}
+#tab-home section:first-child li:nth-child(2){--c:#c92f5a}
+#tab-home section:first-child li:nth-child(3){--c:#e89b00}
+#tab-home section:first-child li:nth-child(4){--c:#1d4ed8}
+#tab-home section:first-child li:nth-child(5){--c:#7c3aed}
+#tab-home section:first-child li:nth-child(6){--c:#ea580c}
+#tab-home section:first-child li:nth-child(7){--c:#0891b2}
+#tab-home section:first-child li:nth-child(8){--c:#8b5e34}
+#tab-home section:first-child li:nth-child(9){--c:#65a30d}
+#tab-home section:first-child li:nth-child(10){--c:#db2777}
+/* Double line with diamonds */
+.stitch{height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Cpath stroke='%23c99a2e' d='M0 3h40M0 17h40'/%3E%3Cpath fill='%23c99a2e' d='M20 6l4 4-4 4-4-4z'/%3E%3C/svg%3E") 50% 0/40px 20px repeat-x,#062c25;animation:diamonds 3s linear infinite}
+@keyframes diamonds{to{background-position:calc(50% + 40px) 0,0 0}}
+@media(prefers-reduced-motion:reduce){.stitch{animation:none}}
+/* Lighter Book appointment theme */
+nav button[data-t=book]{--t:#4fa8dc}
+nav button[data-t=book][aria-pressed=true]{color:#14241f}
+#tab-book{--t:#4fa8dc;--t2:#4fa8dc}
+#tab-book button,#open-book{background:#7cc3ea;border-color:#4fa8dc;color:#14241f}
+#open-book{animation:none}
 </style>
 </head>
 <body>
@@ -119,9 +150,9 @@ header{background:linear-gradient(115deg,#062c25,#0d4a3d 70%,#0f6150);animation:
 <section>
 <h2>Courts of Practice</h2>
 <ul>
-<li>Civil Courts &amp; Courts of Judicial Magistrate, Payal.</li>
-<li>District &amp; Sessions Courts, Ludhiana.</li>
-<li>Family Courts, Payal.</li>
+<li>Civil Court &amp; Court of Judicial Magistrate, Payal.</li>
+<li>District &amp; Sessions Court, Ludhiana.</li>
+<li>Family Court, Payal.</li>
 <li>Punjab &amp; Haryana High Court, Chandigarh.</li>
 </ul>
 </section>
