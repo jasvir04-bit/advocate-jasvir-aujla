@@ -364,9 +364,9 @@ body{overflow-x:clip}
 <style>
 /* ===== Menu blended into hero ===== */
 body.show{display:flow-root}
-.show #hero:not([hidden]){margin-top:calc(-1 * (var(--nh,54px) + 20px));height:max(692px,100svh)}
-#hero .top{padding-top:calc(var(--nh,54px) + 28px)}
-#hero .lead,#hero .side{top:calc(var(--nh,54px) + 98px)}
+.show #hero:not([hidden]){margin-top:0;height:max(520px,calc(100svh - var(--nh,54px) - 20px))}
+#hero .lead,#hero .side{top:40px}
+@media(max-width:600px){body.show .quick{bottom:calc(var(--nh,54px) + 32px + env(safe-area-inset-bottom,0px))!important}}
 .show nav:has(+#hero:not([hidden])){background:#141618d9!important;border-color:#ffffff22;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important}
 .show nav:has(+#hero:not([hidden])) button{color:#fff}
 .show nav:has(+#hero:not([hidden])) button[aria-pressed=true]{background:#ffbe2e!important;color:#14241f!important}
@@ -431,7 +431,6 @@ body.show.show:has(#tab-home){--bg:#070b1d;--card:#111a3a;--ink:#f3efe2;--muted:
 <h1>Jasvir Singh Aujla</h1>
 <p class="advocate-label">Advocate</p>
 </div>
-<p>Chamber No. 35, Civil Courts Payal</p>
 </div>
 
 
@@ -823,14 +822,14 @@ loop();
 (()=>{
 if(!window.THREE)return;
 const T=THREE,h=document.createElement('div');h.id='hero';
-h.innerHTML=`<div class="top"><span>Chamber No. 35, Civil Courts Payal</span></div>
-<h2 class="lead" aria-label="Jasvir Singh Aujla, Advocate"><span class="row" aria-hidden="true"><i style="--d:0.20s">J</i><i style="--d:0.29s">a</i><i style="--d:0.38s">s</i><i style="--d:0.47s">v</i><i style="--d:0.56s">i</i><i style="--d:0.65s">r</i></span><span class="row" aria-hidden="true"><i style="--d:0.70s">S</i><i style="--d:0.79s">i</i><i style="--d:0.88s">n</i><i style="--d:0.97s">g</i><i style="--d:1.06s">h</i></span><span class="row" aria-hidden="true"><i style="--d:1.15s">A</i><i style="--d:1.24s">u</i><i style="--d:1.33s">j</i><i style="--d:1.42s">l</i><i style="--d:1.51s">a</i></span><small aria-hidden="true">Advocate</small></h2>
+h.innerHTML=`<h2 class="lead" aria-label="Jasvir Singh Aujla, Advocate"><span class="row" aria-hidden="true"><i style="--d:0.20s">J</i><i style="--d:0.29s">a</i><i style="--d:0.38s">s</i><i style="--d:0.47s">v</i><i style="--d:0.56s">i</i><i style="--d:0.65s">r</i></span><span class="row" aria-hidden="true"><i style="--d:0.70s">S</i><i style="--d:0.79s">i</i><i style="--d:0.88s">n</i><i style="--d:0.97s">g</i><i style="--d:1.06s">h</i></span><span class="row" aria-hidden="true"><i style="--d:1.15s">A</i><i style="--d:1.24s">u</i><i style="--d:1.33s">j</i><i style="--d:1.42s">l</i><i style="--d:1.51s">a</i></span><small aria-hidden="true">Advocate</small></h2>
 <div class="word" aria-hidden="true">JUSTICE.</div><canvas role="img" aria-label="3D glass and gold gavel. Drag to turn."></canvas>
 <div class="about"><p style="flex:1;margin:0;text-align:center;font-size:.95rem">Chamber No. 35, Civil Courts Payal, District Ludhiana</p></div>`;
 const c=h.querySelector('canvas');let R;try{R=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true})}catch{return}
 const nav=document.querySelector('nav'),head=document.querySelector('header');
-head.after(nav,h);document.body.classList.add('show');
-nav.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{h.hidden=b.dataset.t!=='home';size()}));
+head.after(h,nav);document.body.classList.add('show');
+nav.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{h.hidden=b.dataset.t!=='home';size();
+scrollTo({top:b.dataset.t==='tour'?document.getElementById('tab-tour').getBoundingClientRect().top+scrollY:0,behavior:'instant'})}));
 R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;
 /* studio reflections */
 const e=document.createElement('canvas');e.width=1024;e.height=512;const g=e.getContext('2d');
