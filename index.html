@@ -245,7 +245,50 @@ header .logo{width:clamp(100px,26vw,140px)}
 .hero-go{margin-top:8px}.hero-go button{font-size:.95rem;padding:7px 16px}
 .stitch{height:26px;margin-top:-26px}
 .stitch::after{width:34px;height:34px;font-size:16px}
+#locate{text-align:center;max-width:680px;margin:32px auto}#locate iframe{display:block;width:100%;height:340px;border:0;border-radius:16px;margin-top:16px}#locate .actions{justify-content:center}#locate .actions a{display:inline-block;padding:12px 22px;border-radius:999px;background:#ffbe2e;color:#14241f;font-weight:700;text-decoration:none}
+#tab-home section:first-child ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#tab-home section:first-child li{margin:0;min-width:0;overflow-wrap:anywhere}
+@media (max-width:760px){#tab-home section:first-child ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#tab-home section:first-child li{padding:12px;font-size:14px}}
+#tab-home section:first-child li{padding:12px 10px;font-size:14px;line-height:1.35}
+#tab-home section:first-child li .ico{font-size:20px;width:40px;height:40px;line-height:40px;padding:0;margin:0 auto 6px;display:block}
+@media (min-width:1100px){#tab-home section:first-child ul{width:1060px;margin-left:50%;translate:-50% 0}}
+#tab-contact .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#tab-contact .actions a{margin:0;min-width:0;padding-left:6px;padding-right:6px;text-align:center}
+#tab-contact .actions a:nth-child(4){grid-column:1/-1}
+/* polish */
+nav{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
+nav::before,nav::after{display:none}
+#tab-home section:first-child ul{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+#tab-home section:first-child li{box-sizing:border-box;flex:0 0 calc((100% - 42px)/4);padding:18px 14px}
+#tab-home section:first-child li .ico{margin-bottom:14px}
+#tab-home section+section ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (min-width:1100px){#tab-home section:first-child ul{width:1040px}}
+@media (max-width:760px){#tab-home section:first-child li{flex-basis:calc((100% - 14px)/2);padding:14px 10px}
+#tab-home section+section ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){nav{display:flex;gap:6px;justify-content:center}nav button{margin:0;padding-left:12px;padding-right:12px;font-size:13px}#tab-home section+section li{font-size:14px;padding-left:8px;padding-right:8px}}
+/* modern refresh */
+body,button,input,textarea,select{font-family:Inter,system-ui,sans-serif}
+h1,h2{font-family:"Playfair Display",Georgia,serif;letter-spacing:-.01em}
+.spark,.stitch,#scales{display:none!important}
+header{padding-bottom:12px;border-bottom:3px solid #ffbe2e}
+header h1{font-size:clamp(2.1rem,5vw,3.4rem);text-shadow:none}
+nav{position:sticky;top:10px;z-index:20;width:max-content;max-width:100%;box-sizing:border-box;margin:18px auto;padding:6px!important;background:var(--card)!important;border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 24px #0d4a3d1f!important}
+nav button{border-color:transparent!important;background:transparent;box-shadow:none!important}
+nav button[aria-pressed=true]{background:#0d4a3d!important;color:#fff!important}
+#tab-home section:first-child li{border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 16px #0d4a3d12}
+#tab-home section:first-child li .ico{background:color-mix(in srgb,#ffbe2e 20%,var(--card));border:0;border-radius:14px;box-shadow:none}
+#tab-home section+section{background-image:none;background-color:#0d4a3d;border:0;border-radius:24px;box-shadow:0 16px 40px #0d4a3d33}
+#tab-home section+section li{border-color:#ffffff26;border-radius:16px;background:#ffffff0d}
+#tab-book,#tab-contact{border-radius:24px;box-shadow:0 16px 40px #0d4a3d1f}
+main{padding-bottom:100px}
+@media (max-width:480px){nav{border-radius:24px}header h1{font-size:2rem}}
+/* small round call and WhatsApp icons */
+.quick{position:fixed!important;display:flex!important;flex-direction:column;gap:10px;left:auto!important;right:14px!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;top:auto!important;width:auto!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;transform:none!important;translate:none!important;z-index:30}
+.quick a{flex:none!important;width:46px!important;height:46px!important;min-height:0;margin:0!important;padding:0!important;border-radius:50%!important;display:flex!important;align-items:center;justify-content:center;box-shadow:0 4px 12px #0004}
+.quick a i{font-size:20px!important;margin:0!important}
 </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@700&display=swap">
 </head>
 <body>
 <div id="intro" aria-hidden="true"><img id="intro-img" alt=""><strong>Jasvir Singh Aujla</strong><span>Advocate</span></div>
@@ -322,7 +365,7 @@ header .logo{width:clamp(100px,26vw,140px)}
 <dt>WhatsApp</dt><dd><a href="https://wa.me/919814462922" target="_blank" rel="noopener">9814462922</a></dd>
 <dt>Email</dt><dd><a href="mailto:jasvir04@gmail.com">jasvir04@gmail.com</a></dd>
 </dl>
-<div class="actions"><a href="tel:+919814462922">Call</a><a href="https://wa.me/919814462922" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:jasvir04@gmail.com">Email</a><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Advocate+Jasvir+Singh+Aujla&amp;destination_place_id=ChIJ3XgAY3RzEDkRy3C_wlyMhWM" target="_blank" rel="noopener">Locate My Chamber</a></div>
+<div class="actions"><a href="tel:+919814462922">Call</a><a href="https://wa.me/919814462922" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:jasvir04@gmail.com">Email</a><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Advocate+Jasvir+Singh+Aujla&amp;destination_place_id=ChIJ3XgAY3RzEDkRy3C_wlyMhWM" target="_blank" rel="noopener">Locate My Office</a></div>
 <iframe title="Map to the chamber" src="https://maps.google.com/maps?q=Advocate+Jasvir+Singh+Aujla,+Chamber+Number+35+Civil+Courts,+Payal&amp;z=16&amp;output=embed" loading="lazy"></iframe>
 </section>
 </div></main>
@@ -330,7 +373,7 @@ header .logo{width:clamp(100px,26vw,140px)}
 <img alt="Jasvir Singh Aujla, Advocate logo">
 <button type="button">Close</button>
 </dialog>
-<div class="quick"><a href="tel:+919814462922">Call</a><a href="https://wa.me/919814462922" target="_blank" rel="noopener">WhatsApp</a></div>
+<div class="quick"><a href="tel:+919814462922" aria-label="Call"><i class="fa-solid fa-phone-volume" aria-hidden="true" style="font-size:26px"></i></a><a href="https://wa.me/919814462922" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true" style="font-size:26px"></i></a></div>
 <script>
 document.getElementById('intro-img').src=document.getElementById('logo-img').src;
 (async()=>{
@@ -460,12 +503,6 @@ const h=document.querySelector('header');
 h.insertAdjacentHTML('afterbegin','<svg id="scales" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 30V180M60 185h80M75 175h50"/><circle cx="100" cy="24" r="7"/><g class="beam"><path d="M30 40h140M30 40 8 105h44zM170 40l-22 65h44z"/><path d="M8 105q22 24 44 0M148 105q22 24 44 0"/></g></svg>');
 const icons=['⚖️','🚨','👪','🧾','🚗','🏡','🏛️','📝','🔁','📜'];
 document.querySelectorAll('#tab-home section:first-child li').forEach((li,i)=>li.insertAdjacentHTML('afterbegin',`<span class="ico" aria-hidden="true">${icons[i]||'⚖️'}</span>`));
-const row=document.createElement('div');row.className='hero-go';
-[['book','Book your appointment'],['contact','Contact']].forEach(([t,label])=>{
-const b=document.createElement('button');b.type='button';b.textContent=label;
-b.onclick=()=>{document.querySelector(`nav [data-t=${t}]`).click();document.querySelector('nav').scrollIntoView()};
-row.append(b)});
-document.querySelector('.brand>div').append(row);
 const bar=document.createElement('div');bar.id='bar';document.body.append(bar);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const sc=document.getElementById('scales');
