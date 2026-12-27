@@ -5,6 +5,21 @@
 body{margin:0 auto;max-width:700px;padding:20px;background:#0b1114;color:#eef1ea;font:18px/1.5 system-ui,sans-serif}
 input,select,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #c2a35b;background:transparent;color:inherit}
 article{border:1px solid #2f4a46;border-radius:12px;padding:14px;margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+button,input,select{transition:background-color .2s,color .2s,border-color .2s,opacity .2s,transform .1s}
+button{cursor:pointer;margin-bottom:6px;touch-action:manipulation}
+button:hover:enabled{background:#c2a35b;color:#0b1114}
+button:active:enabled{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid #eef1ea;outline-offset:2px}
+input[type=date]{color-scheme:dark}
+select option{background:#0b1114;color:#eef1ea}
+article{transition:opacity .25s,transform .25s}
+article.leaving{opacity:0;transform:translateX(24px)}
+#list{transition:opacity .2s}
+#list.busy{opacity:.6;pointer-events:none}
+#list.fresh{animation:in .3s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <h1>Appointments</h1>
 <form id="f"><input id="k" type="password" placeholder="Admin password" required> <button>Show appointments</button></form>
@@ -18,13 +33,16 @@ const slot=(d,t)=>d&&t?`${dayName(d)}, ${d.split('-').reverse().join('-')} at ${
 const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
 const fill=s=>SLOTS.forEach(t=>s.add(new Option(h12(t),t)));
 f.onsubmit=async e=>{
-e.preventDefault();list.textContent='';msg.textContent='Loading...';
+e.preventDefault();
+const first=!list.children.length,show=f.querySelector('button');
+show.disabled=true;list.classList.remove('fresh');list.classList.add('busy');msg.textContent=first?'Loading...':'Updating...';
 try{
 const r=await(await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'list',key:k.value})})).json();
-if(!r.ok){try{localStorage.removeItem('adminKey')}catch{}msg.textContent='Wrong password.';return}
+if(!r.ok){try{localStorage.removeItem('adminKey')}catch{}list.textContent='';msg.textContent='Wrong password.';return}
 try{localStorage.setItem('adminKey',k.value)}catch{}
 const rows=r.rows.filter(x=>x[1]).reverse();
 msg.textContent=rows.length+' appointment request(s)';
+const cards=document.createDocumentFragment();
 for(const [when,name,phone,reason,desc,status,code,date,time,newDate,newTime] of rows){
 const a=document.createElement('article');
 a.textContent=`${when}\nName: ${name}\nPhone: ${phone}\nReason: ${reason}\nDescription: ${desc||'-'}\nRequested: ${slot(date,time)||'-'}\n${newDate?'Delayed to: '+slot(newDate,newTime)+'\n':''}Status: ${status||'Pending'}\n`;
@@ -32,12 +50,13 @@ const add=(label,body,warning)=>{
 const b=document.createElement('button');b.type='button';b.textContent=label;b.style.marginRight='8px';
 b.onclick=async()=>{
 if(!confirm(`Warning: ${warning}\n${name}, ${phone}`))return;
-b.disabled=true;
+b.disabled=true;b.textContent='Saving...';
 try{
 const x=await(await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({...body,key:k.value,when,phone,reason})})).json();
 if(!x.ok)throw 0;
+if(body.action==='delete')a.classList.add('leaving');
 f.requestSubmit();
-}catch{alert('Could not save. Refresh and try again.');b.disabled=false}
+}catch{alert('Could not save. Refresh and try again.');b.disabled=false;b.textContent=label}
 };
 a.append(b)};
 if(status){
@@ -57,17 +76,19 @@ const go=document.createElement('button');go.type='button';go.textContent='Delay
 go.onclick=async()=>{
 if(!nd.value){alert('Choose the new date first.');return}
 if(!confirm(`Warning: Delay this appointment to ${slot(nd.value,nt.value)}?\n${name}, ${phone}`))return;
-go.disabled=true;
+go.disabled=true;go.textContent='Saving...';
 try{
 const x=await(await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'status',status:'Delayed',date:nd.value,time:nt.value,key:k.value,when,phone,reason})})).json();
 if(!x.ok)throw 0;
 f.requestSubmit();
-}catch{alert('Could not delay. Choose a future date and time.');go.disabled=false}
+}catch{alert('Could not delay. Choose a future date and time.');go.disabled=false;go.textContent='Delay'}
 };
 const line=document.createElement('div');line.style.marginTop='10px';line.append('Delay to: ',nd,' ',nt,' ',go);a.append(line);
 }
-list.append(a)}
+cards.append(a)}
+list.replaceChildren(cards);if(first)list.classList.add('fresh');
 }catch{msg.textContent='Could not load. Check the script link and your internet.'}
+finally{show.disabled=false;list.classList.remove('busy')}
 };
 forget.onclick=()=>{try{localStorage.removeItem('adminKey')}catch{}k.value='';list.textContent='';msg.textContent='Password removed from this device.'};
 try{const saved=localStorage.getItem('adminKey');if(saved){k.value=saved;f.requestSubmit()}}catch{}
