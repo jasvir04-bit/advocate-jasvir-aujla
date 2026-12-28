@@ -413,14 +413,15 @@ body.show.show:has(#tab-home){--bg:#050505;--card:#121212;--ink:#f3efe2;--muted:
 .show.show nav button[aria-pressed=true]{background:#ffbe2e!important;color:#111111!important}
 #tab-home section:first-child li:nth-child(n){--c:#ffbe2e!important}
 .show #tab-contact{background:linear-gradient(165deg,#1a1608,#0a0a0a)!important;border:1px solid #ffbe2e66;color:#f3efe2}
-.show #tab-tour .view{background:radial-gradient(circle at 50% 40%,#3a2e0c,#050505 75%);color:#f3efe2}
-.show #tab-tour h2{color:#f3efe2!important}
-.show #tab-tour small{color:#ffcb55}
-.show #tab-tour p{color:#bdb29a}
-.show #tab-tour ul{background:#121212f0;color:#f3efe2}
-.show #tab-tour li{border-color:#ffffff22}
-.show #tab-tour .track i,.show #tab-tour .ui .dots button.on{background:#ffbe2e}
-.show #tab-tour .ui .dots button{background:#ffffff44}
+.show #tab-tour .view{background:#fff;color:#14171a}
+.show #tab-tour h2{color:#111!important}
+.show #tab-tour small{color:#8a6500}
+.show #tab-tour p{color:#555b66}
+.show #tab-tour ul{background:#fffffff0;color:#14171a;border:1px solid #0000000f}
+.show #tab-tour li{border-color:#0000001a}
+.show #tab-tour .track{background:#e9e6de}
+.show #tab-tour .track i,.show #tab-tour .ui .dots button.on{background:#d99a00}
+.show #tab-tour .ui .dots button{background:#0003}
 </style>
 <style>
 /* ===== Black and gold ===== */
@@ -803,6 +804,11 @@ cyl(.02,.35,.45,'#16130a',3.3,2.7,-.6);cyl(.01,.01,1,'#1d2630',3.3,3.4,-.6);
 /* courthouse pillars, plants */
 [-5.6,-6.2].forEach(x=>{cyl(.16,.16,2.6,'#f1ece0',x,1.3,.9);box(.45,.15,.45,'#d9d1bd',x,2.65,.9)});box(1.3,.3,.7,'#d9d1bd',-5.9,2.85,.9);
 [[5.6,1.4],[-1.5,1.6],[-.9,1.6],[4.4,1.5]].forEach(([x,z])=>{cyl(.32,.24,.55,'#efe8d8',x,.28,z);ball(.45,'#2f7d4f',x,.95,z);ball(.3,'#3c9560',x+.2,1.3,z)});
+/* street leading to the chamber steps */
+box(2.6,.04,20,'#4a4e55',-3.6,-.98,13.4);
+[-5.15,-2.05].forEach(x=>box(.5,.12,20,'#c9c4b8',x,-.94,13.4));
+for(let z=4.3;z<23;z+=1.5)box(.12,.02,.75,'#ffcb55',-3.6,-.95,z);
+[5,9].forEach(z=>[-5.15,-2.05].forEach(x=>{cyl(.05,.07,1.9,'#1d2630',x,.07,z);ball(.17,'#ffcb55',x,1.1,z)}));
 const floor=new T.Mesh(new T.PlaneGeometry(80,80),new T.ShadowMaterial({opacity:.14}));floor.rotation.x=-Math.PI/2;floor.position.y=-1;floor.receiveShadow=true;S.add(floor);
 S.add(new T.HemisphereLight(0xffffff,0xb9a88c,.8));
 const sun=new T.DirectionalLight(0xfff1dc,.55);sun.position.set(-5,10,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
