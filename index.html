@@ -423,17 +423,6 @@ body.show.show:has(#tab-home){--bg:#050505;--card:#121212;--ink:#f3efe2;--muted:
 .show #tab-tour .ui .dots button{background:#ffffff44}
 </style>
 <style>
-/* ===== Coloured glass tabs ===== */
-nav button[data-t=home]:not(#a){--t:#ffbe2e}
-nav button[data-t=book]:not(#a){--t:#f6e3a8}
-nav button[data-t=contact]:not(#a){--t:#e39a3b}
-nav button[data-t=tour]:not(#a){--t:#c9a24a}
-nav:not(#a):not(#b){background:rgba(10,10,10,.72)!important;border:1px solid #ffffff33!important;backdrop-filter:blur(14px) saturate(160%)!important;-webkit-backdrop-filter:blur(14px) saturate(160%)!important;box-shadow:inset 0 1px 0 #ffffff33,0 10px 28px #0006!important}
-nav button[data-t]:not(#a):not(#b){background:linear-gradient(180deg,#ffffff3d,#ffffff05 55%),color-mix(in srgb,var(--t) 30%,transparent)!important;border:1px solid color-mix(in srgb,var(--t) 75%,transparent)!important;color:#fff!important;box-shadow:inset 0 1px 0 #ffffff59!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-nav button[data-t][aria-pressed=true]:not(#a):not(#b){background:linear-gradient(180deg,#ffffff8c,#ffffff00 55%),var(--t)!important;border-color:#ffffffb3!important;color:#0a0a0a!important;box-shadow:inset 0 1px 0 #fff,0 0 18px color-mix(in srgb,var(--t) 65%,transparent)!important}
-nav button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-</style>
-<style>
 /* ===== Black and gold ===== */
 :root{color-scheme:dark;--bg:#050505;--card:#121212;--ink:#f5eeda;--muted:#bdb29a;--line:#4a3c16;--head:#ffcb55;--band:#141414;--gold:#ffbe2e;--rose:#d4a52f}
 </style>
@@ -445,17 +434,24 @@ nav button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #tab-home section:first-child li .ico{color:#ffbe2e}
 </style>
 <style>
-/* ===== Tile-style tabs ===== */
-nav:not(#a):not(#b){display:flex;flex-wrap:nowrap;gap:6px;width:calc(100% - 16px);max-width:540px;padding:6px!important;border-radius:20px}
-nav button[data-t]:not(#a):not(#b){flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 2px;border-radius:14px;font-size:11px;line-height:1.2}
-nav button[data-t=book]:not(#a):not(#b){flex-grow:1.5}
-@media(min-width:600px){nav button[data-t]:not(#a):not(#b){font-size:14px}}
+/* ===== Simple round tabs ===== */
+nav:not(#a):not(#b){display:flex;flex-wrap:nowrap;justify-content:center;gap:6px;width:max-content;max-width:calc(100% - 8px);padding:5px!important;border-radius:999px;background:#121212!important;border:1px solid #4a3c16!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+nav button[data-t]:not(#a):not(#b){margin:0;min-width:0;padding:10px 18px;border-radius:999px;font-size:14px;line-height:1.25;background:transparent!important;border:1px solid transparent!important;color:#f3efe2!important;box-shadow:none!important;transform:none!important}
+nav button[data-t][aria-pressed=true]:not(#a):not(#b){background:#ffbe2e!important;color:#111!important}
+nav button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:480px){nav button[data-t]:not(#a):not(#b){padding:9px 12px;font-size:12px}}
 </style>
 <style>
-/* ===== Solid raised 3D tabs (replaces glass) ===== */
-nav:not(#a):not(#b){background:#0a0a0a!important;border:1px solid #4a3c16!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 10px 28px #000a!important}
-nav button[data-t]:not(#a):not(#b){background:#161616!important;border:2px solid var(--t)!important;color:#fff!important;box-shadow:0 5px 0 var(--t)!important;backdrop-filter:none;-webkit-backdrop-filter:none;margin-bottom:5px}
-nav button[data-t][aria-pressed=true]:not(#a):not(#b){background:var(--t)!important;border-color:var(--t)!important;color:#0a0a0a!important;box-shadow:0 1px 0 #6b561d!important;transform:translateY(4px)}
+/* ===== Golden tabs ===== */
+nav button[data-t]:not(#a):not(#b):not(#c){position:relative;overflow:hidden;font-weight:600;letter-spacing:.02em;color:#e6cf95!important;background:transparent!important;border:1px solid #a8864266!important;transition:border-color .25s,color .25s}
+nav button[data-t]:hover:not(#a):not(#b):not(#c){color:#f6e7bd!important;border-color:#c9a85c!important}
+/* selected tab: soft brushed gold */
+nav button[data-t][aria-pressed=true]:not(#a):not(#b):not(#c){color:#1f1704!important;background:linear-gradient(180deg,#e4cb8b,#c6a154 55%,#ad8739)!important;border-color:#e8d39a!important;box-shadow:inset 0 1px 0 #fff4d0aa,0 3px 10px #0006!important}
+/* one slow, faint sheen on click */
+nav button[data-t]::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:50%;background:linear-gradient(90deg,transparent,#fff8e066,transparent);transform:skewX(-20deg);opacity:0;pointer-events:none}
+nav button[data-t][aria-pressed=true]::after{animation:gold-sweep 1.1s ease-in-out}
+@keyframes gold-sweep{from{left:-60%;opacity:1}to{left:130%;opacity:1}}
+@media(prefers-reduced-motion:reduce){nav button[data-t]::after{animation:none!important}}
 </style>
 </head>
 <body>
