@@ -1,13 +1,14 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>Appointments</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..900&display=swap">
 <style>
 body{margin:0 auto;max-width:700px;padding:20px;background:#0b1114;color:#eef1ea;font:18px/1.5 system-ui,sans-serif}
-input,select,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #c2a35b;background:transparent;color:inherit}
+input,select,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #ff2d7e;background:transparent;color:inherit}
 article{border:1px solid #2f4a46;border-radius:12px;padding:14px;margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 button,input,select{transition:background-color .2s,color .2s,border-color .2s,opacity .2s,transform .1s}
 button{cursor:pointer;margin-bottom:6px;touch-action:manipulation}
-button:hover:enabled{background:#c2a35b;color:#0b1114}
+button:hover:enabled{background:#ff2d7e;color:#0b1114}
 button:active:enabled{transform:scale(.97)}
 button:disabled{opacity:.5;cursor:wait}
 :focus-visible{outline:2px solid #eef1ea;outline-offset:2px}
@@ -19,11 +20,72 @@ article.leaving{opacity:0;transform:translateX(24px)}
 #list.busy{opacity:.6;pointer-events:none}
 #list.fresh{animation:in .3s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(6px)}}
+#tools[hidden],article[hidden]{display:none}
+#q{width:100%;box-sizing:border-box;margin-bottom:10px}
+#tabs button{margin-right:6px;padding:6px 12px;border-radius:99px;font-size:15px}
+#tabs button[aria-pressed=true]{background:#ff2d7e;color:#0b1114}
+article{border-left:6px solid var(--c,#e0b84c)}
+article[data-status=Accepted]{--c:#5fbf8a}
+article[data-status=Rejected]{--c:#d9706a}
+article[data-status=Delayed]{--c:#6fa8dc}
+.badge{float:right;color:var(--c,#e0b84c);border:1px solid;border-radius:99px;padding:0 10px;margin-left:8px;font-size:14px}
+.call{display:inline-block;margin:0 8px 6px 0;padding:10px 14px;border:1px solid #ff2d7e;border-radius:10px;color:inherit;text-decoration:none}
+#list.fresh{animation:none}
+#list.fresh article{animation:card .45s ease-out backwards;animation-delay:calc(var(--i)*70ms)}
+@keyframes card{from{opacity:0;transform:translateY(18px) scale(.97)}}
+article:not(.leaving):hover{transform:translateY(-3px);box-shadow:0 8px 22px #000a}
+article[data-status=Pending] .badge{animation:glow 1.8s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 12px var(--c,#e0b84c)}}
+button{position:relative;overflow:hidden}
+.ripple{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:currentColor;opacity:0;pointer-events:none;animation:ripple .5s ease-out}
+@keyframes ripple{from{opacity:.45}to{opacity:0;transform:scale(12)}}
+button:disabled::after{content:"";display:inline-block;width:.8em;height:.8em;margin-left:8px;border:2px solid;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+body{max-width:960px;font-family:Archivo,system-ui,sans-serif;background:radial-gradient(circle at 85% 0,#24347a 0,transparent 460px),#060a17}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:10px}
+.hero h1{margin:0;font-size:clamp(40px,8vw,68px);line-height:.95;font-stretch:80%;font-weight:850}
+.hero h1 span{display:block;color:#ff2d7e}
+.hero p{color:#aab3cc;max-width:32ch}
+.stage{position:relative;height:310px;perspective:700px;overflow:hidden}
+.floor{position:absolute;inset:55% -30% -25%;transform:rotateX(62deg);background:radial-gradient(#9db4ff 1.5px,transparent 2px) 0 0/16px 16px,linear-gradient(120deg,#1b2a6b,#4a1f66);box-shadow:0 0 60px #4d7cff88}
+#art{position:absolute;inset:0;transition:transform .2s ease-out}
+#art svg{width:100%;height:100%;animation:float 5s ease-in-out infinite;filter:drop-shadow(0 18px 18px #000b) drop-shadow(0 0 22px #ff2d7e77)}
+@keyframes float{50%{transform:translateY(-12px)}}
+.giant{font-size:clamp(56px,17.5vw,170px);font-weight:900;font-stretch:100%;line-height:.85;color:#ff2d7e;text-align:center;margin:-24px 0 24px;position:relative;letter-spacing:-.04em;user-select:none}
+#f{display:flex;flex-wrap:wrap;gap:10px}
+#k{flex:1;min-width:200px}
+input,select,button,.call{border-radius:99px}
+#f button{background:linear-gradient(135deg,#ff2d7e,#f5004f);color:#fff;border:0;font-weight:700}
+button:hover:enabled,#tabs button[aria-pressed=true]{background:#fff;color:#060a17}
+#f button:hover:enabled{background:#fff;color:#060a17}
+article{background:linear-gradient(145deg,#ffffff14,#ffffff05);backdrop-filter:blur(10px);border-color:#ffffff26;border-radius:20px}
+@media (max-width:620px){.hero{grid-template-columns:1fr}.stage{height:260px}}
+#editor[hidden]{display:none}
+#editor{border:1px solid #ff2d7e;border-radius:20px;padding:14px;margin-bottom:14px}
+summary{cursor:pointer;font-weight:700}
+#ed label{display:block;margin-top:12px}
+#ed input,#ed textarea{display:block;width:100%;box-sizing:border-box;font:inherit;padding:10px 14px;border-radius:12px;border:1px solid #ff2d7e;background:transparent;color:inherit}
+#ed button{margin-top:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
-<h1>Appointments</h1>
+<header class="hero"><div><h1>Appointments<span>at a glance.</span></h1><p>Client requests for Advocate Jasvir. Accept, delay or reply from one place.</p></div>
+<div class="stage" aria-hidden="true"><div class="floor"></div><div id="art"><svg viewBox="0 0 300 300">
+<defs><linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#8ea2ff"/><stop offset=".65" stop-color="#2a2f66"/><stop offset="1" stop-color="#ff8fbd"/></linearGradient></defs>
+<g fill="url(#m)"><rect x="142" y="55" width="16" height="185" rx="8"/><rect x="45" y="70" width="210" height="12" rx="6"/><circle cx="150" cy="55" r="20"/><ellipse cx="150" cy="248" rx="62" ry="16"/>
+<path d="M22 165h84q-6 34-42 34t-42-34zM194 165h84q-6 34-42 34t-42-34z"/></g>
+<path d="M28 165L62 78l38 87M200 165l38-87 34 87" fill="none" stroke="url(#m)" stroke-width="4"/>
+<circle cx="150" cy="55" r="8" fill="#ff2d7e"/></svg></div></div></header>
+<div class="giant" aria-hidden="true">JUSTICE.</div>
 <form id="f"><input id="k" type="password" placeholder="Admin password" required> <button>Show appointments</button></form>
-<p><button type="button" id="forget">Forget password on this device</button></p><p id="msg"></p><div id="list"></div>
+<p><button type="button" id="forget">Forget password on this device</button></p><p id="msg"></p><details id="editor" hidden><summary>Edit website</summary><form id="ed">
+<label>Notice at top of website (leave empty for none)<input name="notice" maxlength="200"></label>
+<label>Areas of practice (one per line)<textarea name="practice" rows="10" required></textarea></label>
+<label>Courts of practice (one per line)<textarea name="courts" rows="4" required></textarea></label>
+<label>Office address<input name="office" required></label>
+<label>Phone (10 digits)<input name="phone" inputmode="numeric" pattern="[0-9]{10}" required></label>
+<label>Email<input name="email" type="email" required></label>
+<button>Save to website</button> <span id="edmsg" role="status"></span></form></details>
+<div id="tools" hidden><input id="q" type="search" placeholder="Search name or phone" aria-label="Search name or phone"><div id="tabs"></div></div><div id="list"></div>
 <script>
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbye-nx0m0L0k2YSHFgoae_lgxhScW_lssDOccoWDjxkJsCK3nFL_6mSS8aCkbiT4zdmUg/exec';
 const SLOTS=[];for(let m=600;m<=1020;m+=30)SLOTS.push(`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`);
@@ -32,20 +94,64 @@ const h12=t=>{const [h,m]=t.split(':');return `${h%12||12}:${m} ${h<12?'AM':'PM'
 const slot=(d,t)=>d&&t?`${dayName(d)}, ${d.split('-').reverse().join('-')} at ${h12(t)}`:'';
 const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
 const fill=s=>SLOTS.forEach(t=>s.add(new Option(h12(t),t)));
+let view='All';
+const DEFAULTS={"notice": "", "practice": "Civil Litigations, Civil Suits, Civil Disputes & NRI Legal Matters.\nCriminal Litigations, Criminal Trials, Complaints & All Types of Bail Matters.\nFamily and Matrimonial Litigation, Domestic Violence, Guardianship, Child Custody & Adoption Matters.\nCheque Bounce Cases & Legal Notices.\nMotor Accident Claims Tribunal (MACT) Matters.\nProperty, Land & Revenue Litigation (Mutation & Partition).\nPunjab & Haryana High Court – Civil, Criminal, Writ Petitions, Appeal & Revision Matters.\nLegal Documentation, Drafting & Civil/Criminal Miscellaneous Applications.\nCivil Appeals and Revisions.\nLegal Notices, Agreements & Property Documentation.", "courts": "Civil Court & Court of Judicial Magistrate, Payal.\nDistrict & Sessions Court, Ludhiana.\nFamily Court, Payal.\nPunjab & Haryana High Court, Chandigarh.", "office": "Chamber No. 35, Civil Courts Payal, District Ludhiana", "phone": "9814462922", "email": "jasvir04@gmail.com"};
+async function loadSite(){
+editor.hidden=false;const btn=ed.querySelector('button');btn.disabled=true;edmsg.textContent='Loading...';
+try{
+const r=await(await fetch(SCRIPT_URL+'?site=1')).json();
+if(!r.ok||!r.site)throw 0;
+for(const [n,v] of Object.entries({...DEFAULTS,...r.site}))if(ed.elements[n])ed.elements[n].value=v;
+btn.disabled=false;edmsg.textContent='';
+}catch{edmsg.textContent='Editing is not ready. Add the new code to your Google Script, then reload.'}
+}
+ed.onsubmit=async e=>{
+e.preventDefault();
+if(!confirm('Save these changes to your public website?'))return;
+const btn=ed.querySelector('button');btn.disabled=true;edmsg.textContent='Saving...';
+try{
+const x=await(await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'saveSite',key:k.value,site:Object.fromEntries(new FormData(ed))})})).json();
+if(!x.ok)throw 0;
+edmsg.textContent='Saved. Refresh your website to see it.';
+}catch{edmsg.textContent='Not saved. Check your Google Script is updated and deployed as a new version.'}
+btn.disabled=false;
+};
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)addEventListener('pointermove',e=>{
+art.style.transform=`rotateY(${(e.clientX/innerWidth-.5)*30}deg) rotateX(${(.5-e.clientY/innerHeight)*14}deg)`});
+document.addEventListener('pointerdown',e=>{
+const b=e.target.closest('button');if(!b||b.disabled)return;
+const r=b.getBoundingClientRect(),d=document.createElement('span');d.className='ripple';
+d.style.left=e.clientX-r.left+'px';d.style.top=e.clientY-r.top+'px';b.append(d);setTimeout(()=>d.remove(),500);
+});
+const TABS=['All','Today','Pending','Accepted','Delayed','Rejected'];
+const match=(a,t)=>t==='All'||(t==='Today'?a.dataset.day===today()&&a.dataset.status!=='Rejected':a.dataset.status===t);
+function applyFilter(){
+const cards=[...list.querySelectorAll('article')],term=q.value.trim().toLowerCase();
+tools.hidden=!cards.length;
+tabs.replaceChildren(...TABS.map(t=>{
+const b=document.createElement('button');b.type='button';b.textContent=`${t} ${cards.filter(a=>match(a,t)).length}`;
+b.setAttribute('aria-pressed',t===view);b.onclick=()=>{view=t;applyFilter()};return b}));
+cards.forEach(a=>a.hidden=!(match(a,view)&&a.dataset.q.includes(term)));
+}
+q.oninput=applyFilter;
 f.onsubmit=async e=>{
 e.preventDefault();
 const first=!list.children.length,show=f.querySelector('button');
 show.disabled=true;list.classList.remove('fresh');list.classList.add('busy');msg.textContent=first?'Loading...':'Updating...';
 try{
 const r=await(await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'list',key:k.value})})).json();
-if(!r.ok){try{localStorage.removeItem('adminKey')}catch{}list.textContent='';msg.textContent='Wrong password.';return}
+if(!r.ok){try{localStorage.removeItem('adminKey')}catch{}list.textContent='';editor.hidden=true;applyFilter();msg.textContent='Wrong password.';return}
 try{localStorage.setItem('adminKey',k.value)}catch{}
 const rows=r.rows.filter(x=>x[1]).reverse();
 msg.textContent=rows.length+' appointment request(s)';
 const cards=document.createDocumentFragment();
 for(const [when,name,phone,reason,desc,status,code,date,time,newDate,newTime] of rows){
 const a=document.createElement('article');
-a.textContent=`${when}\nName: ${name}\nPhone: ${phone}\nReason: ${reason}\nDescription: ${desc||'-'}\nRequested: ${slot(date,time)||'-'}\n${newDate?'Delayed to: '+slot(newDate,newTime)+'\n':''}Status: ${status||'Pending'}\n`;
+a.textContent=`${when}\nName: ${name}\nPhone: ${phone}\nReason: ${reason}\nDescription: ${desc||'-'}\nRequested: ${slot(date,time)||'-'}\n${newDate?'Delayed to: '+slot(newDate,newTime)+'\n':''}`;
+a.dataset.status=status||'Pending';a.dataset.day=newDate||date||'';a.dataset.q=`${name} ${phone}`.toLowerCase();
+const badge=document.createElement('span');badge.className='badge';
+badge.textContent=(a.dataset.day===today()&&status!=='Rejected'?'Today, ':'')+a.dataset.status;a.prepend(badge);
+const call=document.createElement('a');call.className='call';call.textContent='Call client';call.href='tel:'+String(phone).replace(/[^\d+]/g,'');a.append(call);
 const add=(label,body,warning)=>{
 const b=document.createElement('button');b.type='button';b.textContent=label;b.style.marginRight='8px';
 b.onclick=async()=>{
@@ -85,11 +191,11 @@ f.requestSubmit();
 };
 const line=document.createElement('div');line.style.marginTop='10px';line.append('Delay to: ',nd,' ',nt,' ',go);a.append(line);
 }
-cards.append(a)}
-list.replaceChildren(cards);if(first)list.classList.add('fresh');
+a.style.setProperty('--i',Math.min(cards.children.length,8));cards.append(a)}
+list.replaceChildren(cards);if(first)list.classList.add('fresh');if(editor.hidden)loadSite();applyFilter();
 }catch{msg.textContent='Could not load. Check the script link and your internet.'}
 finally{show.disabled=false;list.classList.remove('busy')}
 };
-forget.onclick=()=>{try{localStorage.removeItem('adminKey')}catch{}k.value='';list.textContent='';msg.textContent='Password removed from this device.'};
+forget.onclick=()=>{try{localStorage.removeItem('adminKey')}catch{}k.value='';list.textContent='';q.value='';editor.hidden=true;applyFilter();msg.textContent='Password removed from this device.'};
 try{const saved=localStorage.getItem('adminKey');if(saved){k.value=saved;f.requestSubmit()}}catch{}
 </script></body></html>

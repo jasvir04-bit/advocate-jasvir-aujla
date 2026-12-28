@@ -935,5 +935,38 @@ items.forEach(({o,n,base,far,near})=>{o.position.lerpVectors(far,near,e);o.posit
 R.render(S,cam)};
 requestAnimationFrame(loop)})();
 </script>
+<script>
+/* Text edited from the admin page */
+(async()=>{
+const url=SCRIPT_URL+'?site=1';
+const lines=v=>String(v||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const list=(q,v)=>{
+const items=lines(v),ul=document.querySelector(q);if(!items.length||!ul)return;
+const tpl=ul.lastElementChild;
+items.forEach((t,i)=>{const li=ul.children[i]||ul.appendChild(tpl.cloneNode(true)),ico=li.querySelector('.ico');li.replaceChildren(...(ico?[ico]:[]),t)});
+while(ul.children.length>items.length)ul.lastElementChild.remove();
+};
+const apply=s=>{
+list('#tab-home section:first-child ul',s.practice);
+list('#tab-home section+section ul',s.courts);
+const dd=document.querySelectorAll('#tab-contact dd');
+if(s.office){dd[0].textContent=s.office;const h=document.querySelector('#hero .about p');if(h)h.textContent=s.office}
+if(/^\d{10}$/.test(s.phone)){
+document.querySelectorAll('a[href^="tel:"]').forEach(a=>a.href='tel:+91'+s.phone);
+document.querySelectorAll('a[href^="https://wa.me/"]').forEach(a=>a.href='https://wa.me/91'+s.phone);
+[dd[1],dd[2]].forEach(d=>d.querySelector('a').textContent=s.phone);
+}
+if(s.email){document.querySelectorAll('a[href^="mailto:"]').forEach(a=>a.href='mailto:'+s.email);dd[3].querySelector('a').textContent=s.email}
+let n=document.getElementById('site-notice');
+if(!n){n=document.createElement('p');n.id='site-notice';n.style.cssText='margin:12px auto;padding:12px 16px;max-width:680px;text-align:center;border-radius:14px;background:#ffbe2e;color:#111;font-weight:600';document.querySelector('main .wrap').prepend(n)}
+n.textContent=s.notice||'';n.hidden=!s.notice;
+};
+try{apply(JSON.parse(localStorage.getItem('siteText')))}catch{}
+try{
+const r=await(await fetch(url)).json();
+if(r.ok&&r.site){apply(r.site);try{localStorage.setItem('siteText',JSON.stringify(r.site))}catch{}}
+}catch{}
+})();
+</script>
 </body>
 </html>
