@@ -67,6 +67,7 @@ summary{cursor:pointer;font-weight:700}
 #ed input,#ed textarea{display:block;width:100%;box-sizing:border-box;font:inherit;padding:10px 14px;border-radius:12px;border:1px solid #ff2d7e;background:transparent;color:inherit}
 #ed button{margin-top:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#fests button{margin:4px}#fests button[aria-pressed="true"]{outline:3px solid #ffbe2e;outline-offset:1px}
 </style></head><body>
 <header class="hero"><div><h1>Appointments<span>at a glance.</span></h1><p>Client requests for Advocate Jasvir. Accept, delay or reply from one place.</p></div>
 <div class="stage" aria-hidden="true"><div class="floor"></div><div id="art"><svg viewBox="0 0 300 300">
@@ -78,7 +79,9 @@ summary{cursor:pointer;font-weight:700}
 <div class="giant" aria-hidden="true">JUSTICE.</div>
 <form id="f"><input id="k" type="password" placeholder="Admin password" required> <button>Show appointments</button></form>
 <p><button type="button" id="forget">Forget password on this device</button></p><p id="msg"></p><details id="editor" hidden><summary>Edit website</summary><form id="ed">
-<label>Notice at top of website (leave empty for none)<input name="notice" maxlength="200"></label>
+<label>Notice at top of website (leave empty for none)<input name="notice" maxlength="180"></label>
+<p><button type="button" id="festbtn" aria-expanded="false">Festivals</button></p>
+<div id="fests" hidden><button type="button" data-fest="newyear" aria-pressed="false">New Year</button><button type="button" data-fest="holi" aria-pressed="false">Holi</button><button type="button" data-fest="diwali" aria-pressed="false">Diwali</button><button type="button" data-fest="gurpurab" aria-pressed="false">Gurpurab</button><button type="button" data-fest="lohri" aria-pressed="false">Lohri</button><button type="button" data-fest="all" aria-pressed="false">All festivals</button><button type="button" data-fest="" aria-pressed="false">No festival</button><p id="festmsg" role="status">Tap a festival to preview it, then press Save to website.</p></div>
 <label>Areas of practice (one per line)<textarea name="practice" rows="10" required></textarea></label>
 <label>Courts of practice (one per line)<textarea name="courts" rows="4" required></textarea></label>
 <label>Office address<input name="office" required></label>
@@ -95,6 +98,68 @@ const slot=(d,t)=>d&&t?`${dayName(d)}, ${d.split('-').reverse().join('-')} at ${
 const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
 const fill=s=>SLOTS.forEach(t=>s.add(new Option(h12(t),t)));
 let view='All';
+/* Festival effects */
+const festOne=(()=>{
+const NAMES={newyear:'Happy New Year',holi:'Happy Holi',diwali:'Happy Diwali',gurpurab:'Happy Gurpurab',lohri:'Happy Lohri'};
+let cur='',raf=0,cv,tag,x,W,H,P=[],n=0;
+const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+const add=o=>P.push({vx:0,vy:0,g:0,life:1,d:.01,...o});
+const dot=(a,b,r,c,al)=>{x.globalAlpha=Math.max(0,al);x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+const GLOW={newyear:'#1b1466',holi:'#ff2d7e',diwali:'#4a1d00',gurpurab:'#c96a00',lohri:'#8a2400'};
+const size=()=>{const s=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*s;cv.height=H*s;x.setTransform(s,0,0,s,0,0)};
+const burst=cols=>{const a=R(.08,.92)*W,b=R(.08,.5)*H,c=pick(cols),c2=pick(cols),s=Math.min(1.25,Math.max(.75,W/900));
+add({x:a,y:b,r:34*s,d:.09,c,a:.5});
+for(let i=0;i<90;i++){const t=R(0,6.283),in_=i%3==0,v=(in_?R(1,3):R(5,6.5))*s;add({x:a,y:b,vx:Math.cos(t)*v,vy:Math.sin(t)*v,g:.06,k:.955,d:R(.009,.016),r:in_?2.2:3,c:in_?c2:c,glow:1,tw:i%5==0})}};
+const spawn={
+newyear(){if(n==1||n==12||n%24==0)burst(['#ff2d7e','#3b6cff','#ffbe2e','#19b36b','#9b4dff']);if(n%2==0)add({x:R(0,W),y:-5,vy:R(1,2),vx:R(-.5,.5),d:.002,r:3,c:pick(['#ffbe2e','#ff2d7e','#3b6cff'])})},
+diwali(){if(n==1||n==15||n%30==0)burst(['#ffbe2e','#ff7a00','#ffd76a','#e8336d'])},
+holi(){if(n==1||n%9==0){const a=R(0,W),b=R(0,H),c=pick(['#ff2d7e','#ffd000','#19b36b','#2f8cff','#9b4dff','#ff7a00']);for(let i=0;i<55;i++)add({x:a+R(-20,20),y:b+R(-25,25),vx:R(-5,5),vy:R(-5,5),k:.92,g:.03,d:.01,r:R(3,i<6?30:12),c,a:.6})}},
+gurpurab(){if(n%3==0)add({x:R(0,W),y:-8,vy:R(.6,1.4),vx:R(-.4,.4),d:.0015,r:R(3,5),c:pick(['#ff9500','#ffbe2e','#ffd76a'])});if(n%7==0)add({x:R(0,W),y:H+8,vy:R(-1.2,-.6),d:.002,r:R(3,7),c:'#ffb52e',glow:1,tw:1})},
+lohri(){const f=Math.min(70,W*.14);for(let i=0;i<7;i++)add({x:f+R(-30,30),y:H-18,vx:R(-.4,.4),vy:R(-4.5,-1.5),d:R(.018,.035),r:R(7,18),c:pick(['#ff3d00','#ff7a00','#ffc400'])});if(n%2==0)add({x:f+R(-25,25),y:H-60,vx:R(-.5,2),vy:R(-6,-2),d:.006,r:2.5,c:'#ff9500',glow:1})}
+};
+function frame(){
+n++;x.globalCompositeOperation='destination-out';x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.24)';x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over';
+if(P.length<(W<700?600:1200))spawn[cur]();
+P=P.filter(p=>p.life>0&&p.y<H+20&&p.y>-20);
+for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;if(p.k){p.vx*=p.k;p.vy*=p.k}p.life-=p.d;
+const al=(p.a||1)*Math.min(1,p.life*1.5)*(p.tw?.5+.5*Math.abs(Math.sin(n/4+p.x)):1);
+if(p.glow)dot(p.x,p.y,p.r*2.8,p.c,al*.16);dot(p.x,p.y,p.r,p.c,al)}
+x.globalAlpha=1;
+if(cur=='diwali')for(let a=30;a<W-70;a+=Math.max(70,W/10)){
+dot(a,H-28-Math.sin(n/6+a),5+Math.sin(n/4+a),'#ffb000',.95);
+x.fillStyle='#a8481c';x.beginPath();x.arc(a,H-20,15,0,Math.PI);x.fill()}
+if(cur=='lohri'){const f=Math.min(70,W*.14);x.strokeStyle='#6b3a1e';x.lineWidth=9;x.lineCap='round';x.beginPath();x.moveTo(f-32,H-20);x.lineTo(f+32,H-8);x.moveTo(f-32,H-8);x.lineTo(f+32,H-20);x.stroke()}
+raf=requestAnimationFrame(frame);
+}
+return name=>{
+if(!NAMES[name])name='';
+if(name===cur)return;cur=name;
+document.getElementById('fest-big')?.remove();cancelAnimationFrame(raf);cv&&cv.remove();tag&&tag.remove();removeEventListener('resize',size);P=[];
+if(!name)return;
+tag=document.createElement('div');
+const y=new Date();tag.textContent=NAMES[name]+(name=='newyear'?' '+(y.getFullYear()+(y.getMonth()==11)):'');
+tag.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:91;pointer-events:none;white-space:nowrap;padding:8px 20px;border-radius:99px;background:#1b1433;color:#ffd76a;font:700 16px system-ui,sans-serif;box-shadow:0 4px 18px #0006';
+document.body.append(tag);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');
+cv.style.cssText='background:radial-gradient(ellipse at center,transparent 45%,'+GLOW[name]+'55);position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90';
+document.body.append(cv);x=cv.getContext('2d');size();addEventListener('resize',size);n=0;frame();
+const big=document.createElement('div');big.id='fest-big';big.textContent=tag.textContent;
+big.style.cssText='position:fixed;left:0;right:0;top:38%;text-align:center;z-index:92;pointer-events:none;font:900 clamp(2.2rem,8vw,5.5rem)/1.1 system-ui,sans-serif;color:#ffd76a;text-shadow:0 0 18px '+GLOW[name]+',0 3px 2px #000a';
+document.body.append(big);
+big.animate([{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1.08)',offset:.18},{opacity:1,transform:'scale(1)',offset:.8},{opacity:0,transform:'scale(1.15)'}],3500).onfinish=()=>big.remove();
+};
+})();
+let festTimer,festNow='';
+const festFx=v=>{if(v===festNow)return;festNow=v;clearInterval(festTimer);
+const l=['newyear','holi','diwali','gurpurab','lohri'];let i=0;festOne(v==='all'?l[0]:v);
+if(v==='all'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)festTimer=setInterval(()=>festOne(l[i=(i+1)%5]),7000)};
+const festSplit=s=>{const m=/^\[fest:(\w+)\]\s*/.exec(s||'');return m?[m[1],s.slice(m[0].length)]:['',s||'']};
+let fest='';
+const setFest=v=>{fest=v;festFx(v);document.querySelectorAll('[data-fest]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fest===v))};
+festbtn.onclick=()=>{fests.hidden=!fests.hidden;festbtn.setAttribute('aria-expanded',!fests.hidden)};
+document.querySelectorAll('[data-fest]').forEach(b=>b.onclick=()=>{setFest(b.dataset.fest);festmsg.textContent='Preview only. Press Save to website to publish.'});
+
 const DEFAULTS={"notice": "", "practice": "Civil Litigations, Civil Suits, Civil Disputes & NRI Legal Matters.\nCriminal Litigations, Criminal Trials, Complaints & All Types of Bail Matters.\nFamily and Matrimonial Litigation, Domestic Violence, Guardianship, Child Custody & Adoption Matters.\nCheque Bounce Cases & Legal Notices.\nMotor Accident Claims Tribunal (MACT) Matters.\nProperty, Land & Revenue Litigation (Mutation & Partition).\nPunjab & Haryana High Court – Civil, Criminal, Writ Petitions, Appeal & Revision Matters.\nLegal Documentation, Drafting & Civil/Criminal Miscellaneous Applications.\nCivil Appeals and Revisions.\nLegal Notices, Agreements & Property Documentation.", "courts": "Civil Court & Court of Judicial Magistrate, Payal.\nDistrict & Sessions Court, Ludhiana.\nFamily Court, Payal.\nPunjab & Haryana High Court, Chandigarh.", "office": "Chamber No. 35, Civil Courts Payal, District Ludhiana", "phone": "9814462922", "email": "jasvir04@gmail.com"};
 async function loadSite(){
 editor.hidden=false;const btn=ed.querySelector('button');btn.disabled=true;edmsg.textContent='Loading...';
@@ -102,6 +167,7 @@ try{
 const r=await(await fetch(SCRIPT_URL+'?site=1')).json();
 if(!r.ok||!r.site)throw 0;
 for(const [n,v] of Object.entries({...DEFAULTS,...r.site}))if(ed.elements[n])ed.elements[n].value=v;
+const [v,note]=festSplit(ed.elements.notice.value);ed.elements.notice.value=note;setFest(v);
 btn.disabled=false;edmsg.textContent='';
 }catch{edmsg.textContent='Editing is not ready. Add the new code to your Google Script, then reload.'}
 }
@@ -110,7 +176,7 @@ e.preventDefault();
 if(!confirm('Save these changes to your public website?'))return;
 const btn=ed.querySelector('button');btn.disabled=true;edmsg.textContent='Saving...';
 try{
-const x=await(await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'saveSite',key:k.value,site:Object.fromEntries(new FormData(ed))})})).json();
+const x=await(await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'saveSite',key:k.value,site:(s=>(fest&&(s.notice=`[fest:${fest}] ${s.notice}`),s))(Object.fromEntries(new FormData(ed)))})})).json();
 if(!x.ok)throw 0;
 edmsg.textContent='Saved. Refresh your website to see it.';
 }catch{edmsg.textContent='Not saved. Check your Google Script is updated and deployed as a new version.'}
@@ -196,6 +262,6 @@ list.replaceChildren(cards);if(first)list.classList.add('fresh');if(editor.hidde
 }catch{msg.textContent='Could not load. Check the script link and your internet.'}
 finally{show.disabled=false;list.classList.remove('busy')}
 };
-forget.onclick=()=>{try{localStorage.removeItem('adminKey')}catch{}k.value='';list.textContent='';q.value='';editor.hidden=true;applyFilter();msg.textContent='Password removed from this device.'};
+forget.onclick=()=>{setFest('');try{localStorage.removeItem('adminKey')}catch{}k.value='';list.textContent='';q.value='';editor.hidden=true;applyFilter();msg.textContent='Password removed from this device.'};
 try{const saved=localStorage.getItem('adminKey');if(saved){k.value=saved;f.requestSubmit()}}catch{}
 </script></body></html>
